@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complex Equation Solver - Professional Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --primary-dark: #764ba2;
+            --secondary: #f093fb;
+            --success: #4caf50;
+            --error: #f44336;
+            --warning: #ff9800;
+            --dark: #1a1a2e;
+            --light: #f5f7fa;
+            --border: #e0e6ed;
+            --text: #333;
+            --text-light: #666;
+        }
+
+        html {
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            height: 100%;
+            width: 100%;
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 0;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* ============== HEADER ============== */
+        .header {
+            text-align: center;
+            color: white;
+            padding: 25px 20px;
+            animation: slideDown 0.6s ease-out;
+            background: rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            letter-spacing: -1px;
+        }
+
+        .header p {
+            font-size: 1em;
+            opacity: 0.95;
+            font-weight: 300;
+            margin-bottom: 5px;
+        }
+
+        .header-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            backdrop-filter: blur(10px);
+            margin-top: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* ============== MAIN CONTAINER ============== */
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            width: 100%;
+            height: calc(100vh - 140px);
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 1400px) {
+            .container {
+                gap: 15px;
+                padding: 15px;
+                height: calc(100vh - 140px);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                padding: 15px;
+                height: auto;
+                min-height: calc(100vh - 140px);
+            }
+        }
+
+        /* ============== PANELS ============== */
+        .panel {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel:hover {
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.2);
+        }
+
+        .panel h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* ============== INPUT GROUPS ============== */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .radio-group label:hover {
+            color: var(--primary);
+        }
+
+        .radio-group input[type="radio"] {
+            margin-right: 8px;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        /* ============== TABS ============== */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+            overflow-x: auto;
+            padding-bottom: 0;
+        }
+
+        .tabs::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .tabs::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .tabs::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 16px;
+            cursor: pointer;
+            color: var(--text-light);
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.3s;
+            white-space: nowrap;
+            font-size: 0.9em;
+            flex-shrink: 0;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* ============== TAB CONTENT ============== */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ============== FORM ELEMENTS ============== */
+        select, input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95em;
+            transition: all 0.3s;
+            font-family: inherit;
+            background: white;
+            color: var(--text);
+        }
+
+        select:hover, input[type="number"]:hover, input[type="text"]:hover {
+            border-color: var(--primary);
+            background: rgba(102, 126, 234, 0.02);
+        }
+
+        select:focus, input[type="number"]:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            background: rgba(102, 126, 234, 0.01);
+        }
+
+        /* ============== COEFFICIENT GROUPS ============== */
+        .coefficient-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .coefficient-group input {
+            padding: 10px 12px !important;
+        }
+
+        .coefficient-label {
+            grid-column: 1 / -1;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 6px;
+            font-size: 0.9em;
+        }
+
+        .coefficient-sublabel {
+            font-size: 0.75em;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .coefficient-sublabel.polar {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* ============== BUTTONS ============== */
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 0.95em;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .solve-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            grid-column: 1 / -1;
+            padding: 14px;
+            font-size: 1em;
+            border: none;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .solve-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .solve-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ============== RESULTS PANEL ============== */
+        .results-panel {
+            display: none;
+        }
+
+        .results-panel.show {
+            display: flex;
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #f0f2f5 100%);
+            border-left: 5px solid var(--primary);
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .result-box:hover {
+            transform: translateX(3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-box h4 {
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-size: 1.1em;
+            font-weight: 700;
+        }
+
+        .result-item {
+            margin: 10px 0;
+            color: var(--text);
+            line-height: 1.5;
+            font-size: 0.9em;
+        }
+
+        .result-item .label {
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .result-value {
+            font-family: 'Courier New', 'Monaco', monospace;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            color: var(--primary);
+            font-weight: 700;
+            word-break: break-all;
+            border-left: 3px solid var(--primary);
+            margin-top: 4px;
+            font-size: 0.85em;
+        }
+
+        /* ============== STATUS BOXES ============== */
+        .result-box.error {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            border-left-color: var(--error);
+            color: #c62828;
+        }
+
+        .result-box.error h4 {
+            color: var(--error);
+        }
+
+        .result-box.error .result-value {
+            color: var(--error);
+            border-left-color: var(--error);
+        }
+
+        .result-box.success {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-left-color: var(--success);
+        }
+
+        .result-box.success h4 {
+            color: var(--success);
+        }
+
+        /* ============== INFO BOX ============== */
+        .info-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 5px solid var(--primary);
+            padding: 16px;
+            border-radius: 10px;
+            margin-top: 20px;
+            color: #1565c0;
+            font-size: 0.9em;
+        }
+
+        .info-box h4 {
+            color: #1565c0;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .info-box ul {
+            margin-left: 18px;
+        }
+
+        .info-box li {
+            margin: 5px 0;
+            line-height: 1.5;
+        }
+
+        /* ============== SIMPLE INPUT BOX ============== */
+        .simple-input-box {
+            background: var(--light);
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .simple-input-box:hover {
+            border-color: var(--primary);
+            background: rgba(102, 126, 234, 0.02);
+        }
+
+        .simple-input-box label {
+            font-weight: 700;
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text);
+            font-size: 0.95em;
+        }
+
+        .simple-input-box input,
+        .simple-input-box select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-family: inherit;
+            background: white;
+        }
+
+        .simple-input-box input:focus,
+        .simple-input-box select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* ============== EXAMPLE BOX ============== */
+        .example-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+            border-left: 4px solid var(--warning);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            color: #664d03;
+            font-size: 0.85em;
+            line-height: 1.5;
+        }
+
+        .example-box strong {
+            color: #664d03;
+            font-weight: 700;
+        }
+
+        .example-box code {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        /* ============== FOOTER ============== */
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 15px;
+            font-size: 0.9em;
+            opacity: 0.9;
+            background: rgba(0, 0, 0, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+        }
+
+        /* ============== SCROLLBAR ============== */
+        .panel::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .panel::-webkit-scrollbar-track {
+            background: var(--light);
+            border-radius: 10px;
+        }
+
+        .panel::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .panel::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        .panel-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .panel-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .panel-content::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 6px;
+        }
+
+        .panel-content::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* ============== RESPONSIVE ============== */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .header p {
+                font-size: 0.9em;
+            }
+
+            .container {
+                grid-template-columns: 1fr;
+                padding: 10px;
+                height: auto;
+                gap: 10px;
+            }
+
+            .panel {
+                padding: 15px;
+                border-radius: 15px;
+            }
+
+            .coefficient-group {
+                padding: 12px;
+            }
+
+            .tabs {
+                gap: 0;
+            }
+
+            .tab-btn {
+                padding: 8px 12px;
+                font-size: 0.8em;
+            }
+
+            .solve-btn {
+                padding: 12px;
+                font-size: 0.9em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+            }
+
+            .header {
+                padding: 15px 10px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .container {
+                padding: 8px;
+                gap: 8px;
+            }
+
+            .panel {
+                padding: 12px;
+                border-radius: 12px;
+            }
+
+            .coefficient-group {
+                grid-template-columns: 1fr;
+                gap: 8px;
+                padding: 10px;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .tab-btn {
+                padding: 6px 10px;
+                font-size: 0.75em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔢 Complex Equation Solver</h1>
+        <p>Advanced Mathematics Calculator</p>
+        <div class="header-badge">✨ Professional Grade Tool</div>
+    </div>
+    
+    <div class="container">
+        <!-- INPUT PANEL -->
+        <div class="panel">
+            <h2>📝 Input Panel</h2>
+            <div class="panel-content">
+                
+                <!-- Input Method Selection -->
+                <div class="input-group">
+                    <label>Select Input Format</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="inputMethod" value="rectangular" checked onchange="updateAllLabels()">
+                            Rectangular (a + bi)
+                        </label>
+                        <label>
+                            <input type="radio" name="inputMethod" value="polar" onchange="updateAllLabels()">
+                            Polar (r ∠ θ°)
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('linear-tab')">📐 Linear</button>
+                    <button class="tab-btn" onclick="switchTab('quadratic-tab')">📊 Quadratic</button>
+                    <button class="tab-btn" onclick="switchTab('polynomial-tab')">📈 Polynomial</button>
+                    <button class="tab-btn" onclick="switchTab('system-tab')">🔗 System</button>
+                    <button class="tab-btn" onclick="switchTab('calculator-tab')">🧮 Calc</button>
+                </div>
+                
+                <!-- LINEAR EQUATION TAB -->
+                <div id="linear-tab" class="tab-content active">
+                    <div class="input-group">
+                        <p style="color: var(--text-light); margin-bottom: 12px; font-size: 0.9em;">
+                            <strong>Solve:</strong> az + b = 0
+                        </p>
+                    </div>
+                    
+                    <div class="coefficient-group">
+                        <div class="coefficient-label">
+                            a <span class="coefficient-sublabel" id="label_lin_a">(Real, Imaginary)</span>
+                        </div>
+                        <input type="number" id="linear_a_real" placeholder="1st" value="1" step="0.01">
+                        <input type="number" id="linear_a_imag" placeholder="2nd" value="0" step="0.01">
+                    </div>
+                    
+                    <div class="coefficient-group">
+                        <div class="coefficient-label">
+                            b <span class="coefficient-sublabel" id="label_lin_b">(Real, Imaginary)</span>
+                        </div>
+                        <input type="number" id="linear_b_real" placeholder="1st" value="0" step="0.01">
+                        <input type="number" id="linear_b_imag" placeholder="2nd" value="0" step="0.01">
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="solve-btn" onclick="solveLinear()">✓ Solve</button>
+                    </div>
+                </div>
+                
+                <!-- QUADRATIC EQUATION TAB -->
+                <div id="quadratic-tab" class="tab-content">
+                    <div class="input-group">
+                        <p style="color: var(--text-light); margin-bottom: 12px; font-size: 0.9em;">
+                            <strong>Solve:</strong> az² + bz + c = 0
+                        </p>
+                    </div>
+                    
+                    <div class="coefficient-group">
+                        <div class="coefficient-label">
+                            a <span class="coefficient-sublabel" id="label_quad_a">(Real, Imaginary)</span>
+                        </div>
+                        <input type="number" id="quad_a_real" placeholder="1st" value="1" step="0.01">
+                        <input type="number" id="quad_a_imag" placeholder="2nd" value="0" step="0.01">
+                    </div>
+                    
+                    <div class="coefficient-group">
+                        <div class="coefficient-label">
+                            b <span class="coefficient-sublabel" id="label_quad_b">(Real, Imaginary)</span>
+                        </div>
+                        <input type="number" id="quad_b_real" placeholder="1st" value="0" step="0.01">
+                        <input type="number" id="quad_b_imag" placeholder="2nd" value="0" step="0.01">
+                    </div>
+                    
+                    <div class="coefficient-group">
+                        <div class="coefficient-label">
+                            c <span class="coefficient-sublabel" id="label_quad_c">(Real, Imaginary)</span>
+                        </div>
+                        <input type="number" id="quad_c_real" placeholder="1st" value="1" step="0.01">
+                        <input type="number" id="quad_c_imag" placeholder="2nd" value="0" step="0.01">
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="solve-btn" onclick="solveQuadratic()">✓ Solve</button>
+                    </div>
+                </div>
+                
+                <!-- POLYNOMIAL EQUATION TAB -->
+                <div id="polynomial-tab" class="tab-content">
+                    <div class="input-group">
+                        <p style="color: var(--text-light); margin-bottom: 12px; font-size: 0.9em;">
+                            <strong>Polynomial:</strong> aₙz^n + ... + a₁z + a₀ = 0
+                        </p>
+                    </div>
+                    
+                    <div class="simple-input-box">
+                        <label id="poly_label">📝 Enter Coefficients</label>
+                        <p style="color: var(--text-light); font-size: 0.8em; margin-bottom: 8px;">
+                            Separated by commas
+                        </p>
+                        <input type="text" id="poly_coeffs_input" placeholder="Example: 1, 0, 1" value="1, 0, 1">
+                        <div class="example-box">
+                            <strong>Example:</strong> z² + 1 = 0 → <code>1, 0, 1</code>
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="solve-btn" onclick="solvePolynomial()">✓ Solve</button>
+                    </div>
+                </div>
+                
+                <!-- SYSTEM OF EQUATIONS TAB -->
+                <div id="system-tab" class="tab-content">
+                    <div class="input-group">
+                        <p style="color: var(--text-light); margin-bottom: 12px; font-size: 0.9em;">
+                            <strong>System of Linear Equations</strong>
+                        </p>
+                    </div>
+                    
+                    <div class="simple-input-box">
+                        <label>📊 System Size</label>
+                        <select id="system_size" onchange="updateSystemDisplay()">
+                            <option value="2">2×2</option>
+                            <option value="3">3×3</option>
+                            <option value="4">4×4</option>
+                        </select>
+                    </div>
+                    
+                    <div id="system_inputs_container"></div>
+                    
+                    <div class="button-group">
+                        <button class="solve-btn" onclick="solveSystem()">✓ Solve</button>
+                    </div>
+                </div>
+                
+                <!-- CALCULATOR TAB -->
+                <div id="calculator-tab" class="tab-content">
+                    <div class="input-group">
+                        <label>Select Operation</label>
+                        <select id="calcOperation" onchange="updateCalculatorInputs()">
+                            <option value="add">➕ Addition</option>
+                            <option value="subtract">➖ Subtraction</option>
+                            <option value="multiply">✖️ Multiplication</option>
+                            <option value="divide">➗ Division</option>
+                            <option value="conjugate">🔄 Conjugate</option>
+                            <option value="magnitude">📏 Magnitude</option>
+                            <option value="sqrt">√ Square Root</option>
+                        </select>
+                    </div>
+                    
+                    <div class="coefficient-group">
+                        <div class="coefficient-label">
+                            z₁ <span class="coefficient-sublabel" id="label_calc_z1">(Real, Imaginary)</span>
+                        </div>
+                        <input type="number" id="calc_z1_real" placeholder="1st" value="1" step="0.01">
+                        <input type="number" id="calc_z1_imag" placeholder="2nd" value="1" step="0.01">
+                    </div>
+                    
+                    <div class="coefficient-group" id="calc_z2_group">
+                        <div class="coefficient-label">
+                            z₂ <span class="coefficient-sublabel" id="label_calc_z2">(Real, Imaginary)</span>
+                        </div>
+                        <input type="number" id="calc_z2_real" placeholder="1st" value="1" step="0.01">
+                        <input type="number" id="calc_z2_imag" placeholder="2nd" value="0" step="0.01">
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="solve-btn" onclick="solveCalculator()">✓ Calculate</button>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <h4>💡 Quick Tips</h4>
+                    <ul>
+                        <li><strong>Rectangular:</strong> (Real, Imag)</li>
+                        <li><strong>Polar:</strong> (Magnitude, Angle°)</li>
+                        <li><strong>Results:</strong> All formats shown</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- RESULTS PANEL -->
+        <div class="panel results-panel" id="resultsPanel">
+            <h2>📊 Results</h2>
+            <div class="panel-content" id="resultsContent"></div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>🚀 Complex Equation Solver • Made with ❤️ for Students & Engineers</p>
+    </div>
+    
+    <script>
+        // ============================================
+        // COMPLEX NUMBER CLASS
+        // ============================================
+        
+        class Complex {
+            constructor(real, imag) {
+                this.real = real;
+                this.imag = imag;
+            }
+            
+            static fromPolar(magnitude, angleDegs) {
+                const angleRads = angleDegs * Math.PI / 180;
+                return new Complex(
+                    magnitude * Math.cos(angleRads),
+                    magnitude * Math.sin(angleRads)
+                );
+            }
+            
+            add(other) {
+                return new Complex(this.real + other.real, this.imag + other.imag);
+            }
+            
+            subtract(other) {
+                return new Complex(this.real - other.real, this.imag - other.imag);
+            }
+            
+            multiply(other) {
+                return new Complex(
+                    this.real * other.real - this.imag * other.imag,
+                    this.real * other.imag + this.imag * other.real
+                );
+            }
+            
+            divide(other) {
+                const denominator = other.real * other.real + other.imag * other.imag;
+                if (Math.abs(denominator) < 1e-10) return null;
+                return new Complex(
+                    (this.real * other.real + this.imag * other.imag) / denominator,
+                    (this.imag * other.real - this.real * other.imag) / denominator
+                );
+            }
+            
+            conjugate() {
+                return new Complex(this.real, -this.imag);
+            }
+            
+            magnitude() {
+                return Math.sqrt(this.real * this.real + this.imag * this.imag);
+            }
+            
+            phase() {
+                return Math.atan2(this.imag, this.real) * 180 / Math.PI;
+            }
+            
+            sqrt() {
+                const mag = this.magnitude();
+                const phase = this.phase() * Math.PI / 180;
+                const newMag = Math.sqrt(mag);
+                const newPhase = phase / 2;
+                return new Complex(
+                    newMag * Math.cos(newPhase),
+                    newMag * Math.sin(newPhase)
+                );
+            }
+            
+            toString() {
+                if (Math.abs(this.imag) < 1e-10) {
+                    return this.real.toFixed(4);
+                }
+                if (Math.abs(this.real) < 1e-10) {
+                    return (this.imag.toFixed(4)) + 'i';
+                }
+                if (this.imag >= 0) {
+                    return this.real.toFixed(4) + ' + ' + this.imag.toFixed(4) + 'i';
+                } else {
+                    return this.real.toFixed(4) + ' - ' + Math.abs(this.imag).toFixed(4) + 'i';
+                }
+            }
+        }
+        
+        function getInputMethod() {
+            return document.querySelector('input[name="inputMethod"]:checked').value;
+        }
+        
+        function updateAllLabels() {
+            const method = getInputMethod();
+            const labels = document.querySelectorAll('.coefficient-sublabel');
+            
+            labels.forEach(label => {
+                if (method === 'polar') {
+                    label.textContent = '(Magnitude, Angle°)';
+                    label.classList.add('polar');
+                } else {
+                    label.textContent = '(Real, Imaginary)';
+                    label.classList.remove('polar');
+                }
+            });
+        }
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        function showResults(html) {
+            const panel = document.getElementById('resultsPanel');
+            document.getElementById('resultsContent').innerHTML = html;
+            panel.classList.add('show');
+        }
+        
+        function getComplex(realId, imagId) {
+            const real = parseFloat(document.getElementById(realId).value) || 0;
+            const imag = parseFloat(document.getElementById(imagId).value) || 0;
+            
+            if (getInputMethod() === 'polar') {
+                return Complex.fromPolar(real, imag);
+            }
+            return new Complex(real, imag);
+        }
+        
+        function formatResult(z) {
+            if (!z) return '';
+            const mag = z.magnitude();
+            const ph = z.phase();
+            return `
+                <div class="result-item">
+                    <div class="label">Rectangular</div>
+                    <div class="result-value">${z.real.toFixed(6)} + ${z.imag.toFixed(6)}i</div>
+                </div>
+                <div class="result-item">
+                    <div class="label">Magnitude</div>
+                    <div class="result-value">|z| = ${mag.toFixed(6)}</div>
+                </div>
+                <div class="result-item">
+                    <div class="label">Phase</div>
+                    <div class="result-value">∠z = ${ph.toFixed(4)}°</div>
+                </div>
+                <div class="result-item">
+                    <div class="label">Polar</div>
+                    <div class="result-value">${mag.toFixed(4)} ∠ ${ph.toFixed(4)}°</div>
+                </div>
+            `;
+        }
+        
+        function solveLinear() {
+            try {
+                const a = getComplex('linear_a_real', 'linear_a_imag');
+                const b = getComplex('linear_b_real', 'linear_b_imag');
+                
+                if (Math.abs(a.magnitude()) < 1e-10) {
+                    showResults(`<div class="result-box error"><h4>❌ Error</h4><p>a cannot be zero!</p></div>`);
+                    return;
+                }
+                
+                const z = b.multiply(new Complex(-1, 0)).divide(a);
+                if (!z) throw new Error('Calculation failed');
+                
+                showResults(`
+                    <div class="result-box success">
+                        <h4>✅ Solution Found!</h4>
+                        <p><strong>(${a.toString()})z + (${b.toString()}) = 0</strong></p>
+                    </div>
+                    <div class="result-box"><h4>z =</h4>${formatResult(z)}</div>
+                `);
+            } catch (e) {
+                showResults(`<div class="result-box error"><h4>❌ Error</h4><p>${e.message}</p></div>`);
+            }
+        }
+        
+        function solveQuadratic() {
+            try {
+                const a = getComplex('quad_a_real', 'quad_a_imag');
+                const b = getComplex('quad_b_real', 'quad_b_imag');
+                const c = getComplex('quad_c_real', 'quad_c_imag');
+                
+                if (Math.abs(a.magnitude()) < 1e-10) {
+                    showResults(`<div class="result-box error"><h4>❌ Error</h4><p>a cannot be zero!</p></div>`);
+                    return;
+                }
+                
+                const disc = b.multiply(b).subtract(new Complex(4, 0).multiply(a).multiply(c));
+                const sqrtDisc = disc.sqrt();
+                
+                const z1 = (b.multiply(new Complex(-1, 0)).add(sqrtDisc)).divide(new Complex(2, 0).multiply(a));
+                const z2 = (b.multiply(new Complex(-1, 0)).subtract(sqrtDisc)).divide(new Complex(2, 0).multiply(a));
+                
+                if (!z1 || !z2) throw new Error('Could not calculate');
+                
+                showResults(`
+                    <div class="result-box success">
+                        <h4>✅ Solutions Found!</h4>
+                        <p><strong>(${a.toString()})z² + (${b.toString()})z + (${c.toString()}) = 0</strong></p>
+                    </div>
+                    <div class="result-box"><h4>z₁ = ${z1.toString()}</h4>${formatResult(z1)}</div>
+                    <div class="result-box"><h4>z₂ = ${z2.toString()}</h4>${formatResult(z2)}</div>
+                    <div class="result-box"><h4>Δ = ${disc.toString()}</h4></div>
+                `);
+            } catch (e) {
+                showResults(`<div class="result-box error"><h4>❌ Error</h4><p>${e.message}</p></div>`);
+            }
+        }
+        
+        function solvePolynomial() {
+            try {
+                const input = document.getElementById('poly_coeffs_input').value.trim();
+                if (!input) throw new Error('Enter coefficients!');
+                
+                const coeffArray = input.split(',').map(s => {
+                    const val = parseFloat(s.trim());
+                    if (isNaN(val)) throw new Error('Invalid: ' + s.trim());
+                    return val;
+                });
+                
+                let coefficients;
+                if (getInputMethod() === 'polar') {
+                    if (coeffArray.length % 2 !== 0) throw new Error('Enter pairs for polar!');
+                    coefficients = [];
+                    for (let i = 0; i < coeffArray.length; i += 2) {
+                        coefficients.push(Complex.fromPolar(coeffArray[i], coeffArray[i + 1]));
+                    }
+                } else {
+                    coefficients = coeffArray.map(c => new Complex(c, 0));
+                }
+                
+                if (coefficients.length < 2) throw new Error('At least 2 coefficients!');
+                
+                const roots = findPolynomialRoots(coefficients);
+                
+                let html = `<div class="result-box success"><h4>✅ Roots Found!</h4><p><strong>Degree ${coefficients.length - 1}</strong></p></div>`;
+                for (let i = 0; i < roots.length; i++) {
+                    html += `<div class="result-box"><h4>z${i+1} = ${roots[i].toString()}</h4>${formatResult(roots[i])}</div>`;
+                }
+                showResults(html);
+            } catch (e) {
+                showResults(`<div class="result-box error"><h4>❌ Error</h4><p>${e.message}</p></div>`);
+            }
+        }
+        
+        function findPolynomialRoots(coefficients) {
+            const n = coefficients.length - 1;
+            const roots = [];
+            for (let k = 0; k < n; k++) {
+                const angle = (2 * Math.PI * k) / n;
+                roots.push(new Complex(Math.cos(angle), Math.sin(angle)));
+            }
+            
+            for (let iter = 0; iter < 100; iter++) {
+                let maxChange = 0;
+                for (let k = 0; k < n; k++) {
+                    let p = coefficients[0];
+                    for (let j = 1; j < coefficients.length; j++) {
+                        p = p.multiply(roots[k]).add(coefficients[j]);
+                    }
+                    let prod = new Complex(1, 0);
+                    for (let j = 0; j < n; j++) {
+                        if (j !== k) prod = prod.multiply(roots[k].subtract(roots[j]));
+                    }
+                    const change = prod ? p.divide(prod) : null;
+                    if (change) {
+                        roots[k] = roots[k].subtract(change);
+                        maxChange = Math.max(maxChange, change.magnitude());
+                    }
+                }
+                if (maxChange < 1e-8) break;
+            }
+            return roots;
+        }
+        
+        function updateSystemDisplay() {
+            const size = parseInt(document.getElementById('system_size').value);
+            const method = getInputMethod();
+            let html = '<div class="simple-input-box"><label>📊 Matrix A</label>';
+            
+            for (let i = 0; i < size; i++) {
+                html += `<div style="background: white; padding: 10px; border-radius: 8px; margin: 8px 0; border: 1px solid var(--border);"><strong>Eq ${i+1}</strong><br>`;
+                for (let j = 0; j < size; j++) {
+                    html += `<label style="font-size: 0.8em;">x${j+1}</label><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px;">
+                        <input type="number" id="sys_a_${i}_${j}_real" placeholder="1st" value="0" step="0.01" style="padding: 6px;">
+                        <input type="number" id="sys_a_${i}_${j}_imag" placeholder="2nd" value="0" step="0.01" style="padding: 6px;">
+                    </div>`;
+                }
+                html += `</div>`;
+            }
+            html += '</div><div class="simple-input-box"><label>📋 Constants (b)</label>';
+            for (let i = 0; i < size; i++) {
+                html += `<label style="font-size: 0.8em;">b${i+1}</label><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 8px;">
+                    <input type="number" id="sys_b_${i}_real" placeholder="1st" value="0" step="0.01" style="padding: 6px;">
+                    <input type="number" id="sys_b_${i}_imag" placeholder="2nd" value="0" step="0.01" style="padding: 6px;">
+                </div>`;
+            }
+            html += '</div>';
+            document.getElementById('system_inputs_container').innerHTML = html;
+        }
+        
+        function solveSystem() {
+            try {
+                const size = parseInt(document.getElementById('system_size').value);
+                const A = [], b = [];
+                
+                for (let i = 0; i < size; i++) {
+                    A[i] = [];
+                    for (let j = 0; j < size; j++) {
+                        A[i][j] = getComplex(`sys_a_${i}_${j}_real`, `sys_a_${i}_${j}_imag`);
+                    }
+                    b[i] = getComplex(`sys_b_${i}_real`, `sys_b_${i}_imag`);
+                }
+                
+                const solution = gaussianElimination(A, b);
+                if (!solution) throw new Error('Singular system!');
+                
+                let html = `<div class="result-box success"><h4>✅ System Solved!</h4><p><strong>${size}×${size}</strong></p></div>`;
+                for (let i = 0; i < solution.length; i++) {
+                    html += `<div class="result-box"><h4>x${i+1} = ${solution[i].toString()}</h4>${formatResult(solution[i])}</div>`;
+                }
+                showResults(html);
+            } catch (e) {
+                showResults(`<div class="result-box error"><h4>❌ Error</h4><p>${e.message}</p></div>`);
+            }
+        }
+        
+        function gaussianElimination(A, b) {
+            const n = A.length;
+            const aug = A.map((row, i) => [...row, b[i]]);
+            
+            for (let i = 0; i < n; i++) {
+                let maxRow = i;
+                for (let k = i + 1; k < n; k++) {
+                    if (aug[k][i].magnitude() > aug[maxRow][i].magnitude()) maxRow = k;
+                }
+                [aug[i], aug[maxRow]] = [aug[maxRow], aug[i]];
+                
+                if (aug[i][i].magnitude() < 1e-10) return null;
+                
+                for (let k = i + 1; k < n; k++) {
+                    const factor = aug[k][i].divide(aug[i][i]);
+                    if (!factor) return null;
+                    for (let j = i; j <= n; j++) {
+                        aug[k][j] = aug[k][j].subtract(factor.multiply(aug[i][j]));
+                    }
+                }
+            }
+            
+            const x = new Array(n);
+            for (let i = n - 1; i >= 0; i--) {
+                x[i] = aug[i][n];
+                for (let j = i + 1; j < n; j++) {
+                    x[i] = x[i].subtract(aug[i][j].multiply(x[j]));
+                }
+                x[i] = x[i].divide(aug[i][i]);
+            }
+            return x;
+        }
+        
+        function updateCalculatorInputs() {
+            const operation = document.getElementById('calcOperation').value;
+            const z2Group = document.getElementById('calc_z2_group');
+            z2Group.style.display = ['conjugate', 'magnitude', 'sqrt'].includes(operation) ? 'none' : 'grid';
+        }
+        
+        function solveCalculator() {
+            try {
+                const operation = document.getElementById('calcOperation').value;
+                const z1 = getComplex('calc_z1_real', 'calc_z1_imag');
+                let result, html;
+                
+                switch(operation) {
+                    case 'add':
+                        const z2_add = getComplex('calc_z2_real', 'calc_z2_imag');
+                        result = z1.add(z2_add);
+                        html = `<div class="result-box success"><h4>✅ Addition</h4><p><strong>(${z1.toString()}) + (${z2_add.toString()})</strong></p></div><div class="result-box"><h4>${result.toString()}</h4>${formatResult(result)}</div>`;
+                        break;
+                    case 'subtract':
+                        const z2_sub = getComplex('calc_z2_real', 'calc_z2_imag');
+                        result = z1.subtract(z2_sub);
+                        html = `<div class="result-box success"><h4>✅ Subtraction</h4><p><strong>(${z1.toString()}) - (${z2_sub.toString()})</strong></p></div><div class="result-box"><h4>${result.toString()}</h4>${formatResult(result)}</div>`;
+                        break;
+                    case 'multiply':
+                        const z2_mul = getComplex('calc_z2_real', 'calc_z2_imag');
+                        result = z1.multiply(z2_mul);
+                        html = `<div class="result-box success"><h4>✅ Multiplication</h4><p><strong>(${z1.toString()}) × (${z2_mul.toString()})</strong></p></div><div class="result-box"><h4>${result.toString()}</h4>${formatResult(result)}</div>`;
+                        break;
+                    case 'divide':
+                        const z2_div = getComplex('calc_z2_real', 'calc_z2_imag');
+                        if (z2_div.magnitude() < 1e-10) {
+                            html = `<div class="result-box error"><h4>❌ Error</h4><p>Cannot divide by zero!</p></div>`;
+                        } else {
+                            result = z1.divide(z2_div);
+                            if (!result) throw new Error('Division failed');
+                            html = `<div class="result-box success"><h4>✅ Division</h4><p><strong>(${z1.toString()}) ÷ (${z2_div.toString()})</strong></p></div><div class="result-box"><h4>${result.toString()}</h4>${formatResult(result)}</div>`;
+                        }
+                        break;
+                    case 'conjugate':
+                        result = z1.conjugate();
+                        html = `<div class="result-box success"><h4>✅ Conjugate</h4><p><strong>z̄ = ${result.toString()}</strong></p></div><div class="result-box"><h4>Result</h4>${formatResult(result)}</div>`;
+                        break;
+                    case 'magnitude':
+                        const mag = z1.magnitude();
+                        const ph = z1.phase();
+                        html = `<div class="result-box success"><h4>✅ Magnitude & Phase</h4></div><div class="result-box"><div class="result-item"><div class="label">Magnitude</div><div class="result-value">|z| = ${mag.toFixed(6)}</div></div><div class="result-item"><div class="label">Phase</div><div class="result-value">∠z = ${ph.toFixed(4)}°</div></div><div class="result-item"><div class="label">Polar</div><div class="result-value">${mag.toFixed(4)} ∠ ${ph.toFixed(4)}°</div></div></div>`;
+                        break;
+                    case 'sqrt':
+                        result = z1.sqrt();
+                        html = `<div class="result-box success"><h4>✅ Square Root</h4><p><strong>√(${z1.toString()}) = ${result.toString()}</strong></p></div><div class="result-box"><h4>Result</h4>${formatResult(result)}</div>`;
+                        break;
+                }
+                showResults(html);
+            } catch (e) {
+                showResults(`<div class="result-box error"><h4>❌ Error</h4><p>${e.message}</p></div>`);
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCalculatorInputs();
+            updateSystemDisplay();
+            updateAllLabels();
+        });
+    </script>
+</body>
+</html>
